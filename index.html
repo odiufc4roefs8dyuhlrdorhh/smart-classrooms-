@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Quản Lý Phòng Học SMART CLASSROOM</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <style>
+        /* --- Cài đặt chung & Fonts --- */
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #f4f6f9;
+            overflow-x: hidden;
+        }
+
+        /* --- 1. Màn hình Đăng nhập --- */
+        #login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            transition: opacity 0.5s ease-in-out;
+        }
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+            backdrop-filter: blur(5px);
+        }
+        .login-box h2 {
+            color: #2c3e50;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-control:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+        }
+
+        /* --- 2. Giao diện Dashboard chính --- */
+        #main-app {
+            display: flex;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            min-height: 100vh;
+            width: 250px;
+            position: fixed;
+            background-color: #2c3e50;
+            color: white;
+            padding-top: 20px;
+            flex-shrink: 0;
+        }
+        .sidebar h3 {
+            text-align: center;
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            color: #ecf0f1;
+            font-weight: 700;
+        }
+        .sidebar .nav-link {
+            padding: 15px 25px;
+            color: #bdc3c7;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover {
+            color: white;
+            background-color: #34495e;
+        }
+        .sidebar .nav-link.active {
+            color: white;
+            background-color: #34495e;
+            border-left: 4px solid #3498db;
+            font-weight: 500;
+        }
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+        }
+
+        /* --- Nội dung chính --- */
+        .main-content {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 25px;
+        }
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .digital-clock {
+            background: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            font-weight: 500;
+            color: #34495e;
+            font-size: 1.1rem;
+        }
+
+        /* --- Thống kê & Cards --- */
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+        }
+        .stat-card .icon {
+            font-size: 2.5rem;
+            padding: 20px;
+            border-radius: 50%;
+            margin-right: 20px;
+        }
+        .room-card {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border-top: 5px solid;
+        }
+        .room-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .status-free { border-color: #2ecc71; }
+        .status-busy { border-color: #e74c3c; }
+        .status-locked { border-color: #95a5a6; background-color: #f8f9fa; }
+
+        /* --- Nút mở Chatbot --- */
+        #open-chatbot-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            z-index: 1040;
+        }
+
+        /* --- Dark Mode --- */
+        body.dark-mode {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        body.dark-mode .sidebar {
+            background-color: #1a1a1a;
+            border-right: 1px solid #333;
+        }
+        body.dark-mode .main-header .digital-clock,
+        body.dark-mode .stat-card,
+        body.dark-mode .room-card,
+        body.dark-mode .card,
+        body.dark-mode .login-box,
+        body.dark-mode #ai-chatbot-widget,
+        body.dark-mode .chatbot-input,
+        body.dark-mode .dropdown-menu {
+            background-color: #1e1e1e;
+            color: #e0e0e0;
+            border-color: #333;
+        }
+        body.dark-mode .view-title,
+        body.dark-mode .text-navy,
+        body.dark-mode h2, body.dark-mode h3, body.dark-mode h4, body.dark-mode h5 {
+            color: #e0e0e0 !important;
+        }
+        body.dark-mode .text-muted {
+            color: #a0a0a0 !important;
+        }
+        body.dark-mode .form-control,
+        body.dark-mode .form-select {
+            background-color: #2d2d2d;
+            border-color: #444;
+            color: #e0e0e0;
+        }
+        body.dark-mode .nav-link:hover, body.dark-mode .nav-link.active {
+            background-color: #333;
+        }
+        body.dark-mode .room-card.status-locked {
+            background-color: #252525;
+            border-color: #555;
+        }
+
+        /* --- AI Chatbot --- */
+        #ai-chatbot-widget {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 350px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            overflow: hidden;
+            z-index: 1050;
+            display: none; /* Hiện khi đăng nhập thành công */
+        }
+        .chatbot-header {
+            background: #2c3e50;
+            color: white;
+            padding: 10px 15px;
+            font-weight: 500;
+        }
+        .chatbot-body {
+            padding: 15px;
+            height: 200px;
+            overflow-y: auto;
+            background-color: #f4f6f9;
+        }
+        .chatbot-input {
+            border-top: 1px solid #eee;
+        }
+
+        /* --- Tiện ích --- */
+        .d-none { display: none !important; }
+        .cursor-pointer { cursor: pointer; }
+        .view-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <!-- 1. MÀN HÌNH ĐĂNG NHẬP -->
+        <div id="login-container">
+            <div class="login-box" id="login-box">
+                <h2><i class="fa-solid fa-school-lock me-2"></i>SMART CLASSROOM</h2>
+                <form id="login-form" class="">
+                    <div class="form-floating mb-3">
+                        <input type="email" class="form-control" id="email" placeholder="name@example.com" required value="admin@school.edu">
+                        <label for="email">Email</label>
+                    </div>
+                    <div class="form-floating mb-4">
+                        <input type="password" class="form-control" id="password" placeholder="Password" required value="admin123">
+                        <label for="password">Mật khẩu</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 btn-lg">Đăng nhập</button>
+                </form>
+                <form id="register-form" class="d-none">
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" id="register-name" placeholder="Họ và tên" required>
+                        <label for="register-name">Họ và tên</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input type="email" class="form-control" id="register-email" placeholder="name@example.com" required>
+                        <label for="register-email">Email</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control" id="register-password" placeholder="Mật khẩu" required>
+                        <label for="register-password">Mật khẩu</label>
+                    </div>
+                     <div class="form-floating mb-3">
+                        <input type="date" class="form-control" id="register-dob" placeholder="Ngày sinh" required>
+                        <label for="register-dob">Ngày sinh</label>
+                    </div>
+                    <div class="form-floating mb-4">
+                        <select class="form-select" id="register-role" required>
+                            <option value="teacher" selected>Giáo viên</option>
+                            <option value="vice-principal">Hiệu phó</option>
+                            <option value="admin">Hiệu trưởng</option>
+                        </select>
+                        <label for="register-role">Vai trò</label>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 btn-lg">Đăng ký</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="#" id="toggle-to-register" class="">Chưa có tài khoản? Đăng ký</a>
+                    <a href="#" id="toggle-to-login" class="d-none">Đã có tài khoản? Đăng nhập</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. GIAO DIỆN CHÍNH (ẨN BAN ĐẦU) -->
+        <div id="main-app" class="d-none">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h3><i class="fa-solid fa-school me-2"></i>SMART CLASSROOM</h3>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="#" class="nav-link active" data-view="dashboard"><i class="fa-solid fa-table-columns fa-fw me-2"></i><span data-i18n="dashboard">Bảng điều khiển</span></a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-view="rooms"><i class="fa-solid fa-chalkboard-user fa-fw me-2"></i><span data-i18n="rooms">Danh sách phòng</span></a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-view="schedule"><i class="fa-solid fa-calendar-days fa-fw me-2"></i><span data-i18n="schedule">Lịch dạy</span></a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-view="ai"><i class="fa-solid fa-robot fa-fw me-2"></i><span data-i18n="ai_report">Báo cáo AI</span></a></li>
+                    <li id="user-management-nav" class="nav-item d-none"><a href="#" class="nav-link" data-view="users"><i class="fa-solid fa-users-cog fa-fw me-2"></i><span data-i18n="user_management">Quản lý người dùng</span></a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-view="settings"><i class="fa-solid fa-gear fa-fw me-2"></i><span data-i18n="settings">Cài đặt</span></a></li>
+                </ul>
+                <div class="sidebar-footer">
+                    <a href="#" id="logout-btn" class="nav-link text-danger"><i class="fa-solid fa-right-from-bracket fa-fw me-2"></i>Đăng xuất</a>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <header class="main-header">
+                    <div class="input-group" style="max-width: 400px;">
+                        <span class="input-group-text"><i class="fa-solid fa-search"></i></span>
+                        <input type="text" id="search-input" class="form-control" placeholder="Tìm kiếm phòng học..." data-i18n-placeholder="search_placeholder">
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="digital-clock" id="digital-clock">--:--:--</div>
+                        <div class="dropdown">
+                            <a href="#" class="d-flex align-items-center text-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-user-circle fs-4 me-2"></i>
+                                <strong id="user-name-display">User</strong>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#" data-i18n="profile">Hồ sơ</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="#" id="logout-btn-dropdown">Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Content Area (Nơi các view được hiển thị) -->
+                <main id="content-area">
+                    <!-- View: Bảng điều khiển -->
+                    <div id="view-dashboard">
+                        <h2 id="greeting" class="view-title">Chào mừng!</h2>
+                        <div class="row g-4" id="stats-container">
+                            <!-- Thống kê sẽ được render ở đây -->
+                        </div>
+                    </div>
+
+                    <!-- View: Danh sách phòng -->
+                    <div id="view-rooms" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h2 class="view-title">Quản lý Phòng học</h2>
+                            <button id="add-room-btn" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i><span data-i18n="add_room">Thêm phòng mới</span></button>
+                        </div>
+                        <div id="room-list-container" class="row g-4 mt-2">
+                            <!-- Danh sách phòng sẽ được render ở đây -->
+                        </div>
+                    </div>
+
+                    <!-- View: Lịch dạy -->
+                    <div id="view-schedule" class="d-none">
+                        <h2 class="view-title">Lịch dạy</h2>
+                        <p>Tính năng này đang được phát triển.</p>
+                    </div>
+
+                    <!-- View: Báo cáo AI -->
+                    <div id="view-ai" class="d-none">
+                        <h2 class="view-title">Phân tích từ AI</h2>
+                        <div class="alert alert-info">
+                            <h4 class="alert-heading"><i class="fa-solid fa-lightbulb me-2"></i>AI Nhận định</h4>
+                            <p>Dựa trên dữ liệu, AI nhận thấy <strong>Tầng 2</strong> thường xuyên trống vào khung giờ <strong>buổi chiều (14:00 - 16:00)</strong>. Gợi ý sắp xếp các lớp học phụ đạo vào khu vực này để tối ưu hóa không gian.</p>
+                        </div>
+                    </div>
+
+                    <!-- View: Cài đặt -->
+                    <div id="view-settings" class="d-none">
+                        <h2 class="view-title">Cài đặt</h2>
+                        <p>Tính năng này đang được phát triển.</p>
+                    </div>
+
+                    <!-- View: Quản lý người dùng -->
+                    <div id="view-users" class="d-none">
+                        <h2 class="view-title" data-i18n="user_management">Quản lý người dùng</h2>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <!-- Nội dung bảng sẽ được render ở đây -->
+                            </table>
+                        </div>
+                    </div>
+                </main>
+                <footer class="text-center text-muted small mt-5 pt-4 border-top">
+                    MADE BY EDORA INC
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chatbot Widget -->
+    <div id="ai-chatbot-widget">
+        <div class="chatbot-header d-flex justify-content-between align-items-center">
+            <span><i class="fa-solid fa-robot me-2"></i>Trợ lý AI</span>
+            <button id="close-chatbot-btn" class="btn-close btn-close-white" aria-label="Đóng"></button>
+        </div>
+        <div class="chatbot-body" id="chatbot-messages">
+            <p class="text-muted small">AI: Chào bạn, tôi có thể giúp gì?</p>
+        </div>
+        <div class="chatbot-input p-2">
+            <input type="text" id="chatbot-input" class="form-control form-control-sm" placeholder="Nhập lệnh...">
+        </div>
+    </div>
+
+    <!-- Nút mở lại Chatbot -->
+    <button id="open-chatbot-btn" class="btn btn-primary rounded-circle shadow-lg d-none" title="Mở Trợ lý AI">
+        <i class="fa-solid fa-robot"></i>
+    </button>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- SheetJS (XLSX) library for Excel export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // =================================================================
+            // 1. KHAI BÁO BIẾN VÀ TRẠNG THÁI (STATE)
+            // =================================================================
+            
+            // Trạng thái ứng dụng, chứa mọi dữ liệu động
+            const appState = {
+                currentUser: null, // { email, role }
+                currentView: 'dashboard', // 'dashboard', 'rooms', 'ai', ...
+                users: {},
+                rooms: [],
+                searchQuery: '',
+                isChatbotOpen: true,
+                theme: 'light',
+                language: 'vi'
+            };
+
+            // Dữ liệu người dùng mặc định
+            const defaultUsers = {
+                'admin@school.edu': { password: 'admin123', role: 'admin', name: 'Hiệu Trưởng', dob: '1980-01-01' },
+                'teacher@school.edu': { password: 'teacher123', role: 'teacher', name: 'Giáo viên A', dob: '1990-05-10' }
+            };
+
+            // Dữ liệu phòng học mặc định
+            const defaultRooms = [
+                { id: 1, name: "Phòng A101", floor: 1, status: "free", teacher: null },
+                { id: 2, name: "Phòng A102", floor: 1, status: "busy", teacher: "Cô Mai" },
+                { id: 3, name: "Phòng B201", floor: 2, status: "free", teacher: null },
+                { id: 4, name: "Phòng Lab Hóa", floor: 2, status: "locked", teacher: null },
+                { id: 5, name: "Phòng Tin học 1", floor: 3, status: "busy", teacher: "Thầy Nam" },
+                { id: 6, name: "Phòng Tin học 2", floor: 3, status: "free", teacher: null },
+                { id: 7, name: "Thư viện", floor: 1, status: "free", teacher: null },
+                { id: 8, name: "Hội trường", floor: 4, status: "locked", teacher: null },
+            ];
+
+            // Dữ liệu Đa ngôn ngữ
+            const translations = {
+                vi: {
+                    dashboard: "Bảng điều khiển", rooms: "Danh sách phòng", schedule: "Lịch dạy", ai_report: "Báo cáo AI", settings: "Cài đặt",
+                    user_management: "Quản lý người dùng", logout: "Đăng xuất", search_placeholder: "Tìm kiếm phòng học...", profile: "Hồ sơ",
+                    greeting_morning: "Chào buổi sáng!🎉", greeting_afternoon: "Chào buổi chiều!😶‍🌫️", greeting_evening: "Chào buổi tối!🌃",
+                    total_rooms: "Tổng số phòng", free_rooms: "Phòng trống", busy_rooms: "Phòng bận", export_excel: "Xuất ra Excel",
+                    add_room: "Thêm phòng mới", room_manager: "Quản lý Phòng học",
+                    change_password: "Đổi mật khẩu", change_password_desc: "Cập nhật mật khẩu mới để bảo vệ tài khoản.",
+                    status_free: "Trống", status_busy: "Đang dạy", status_locked: "Đã chặn",
+                    start_teaching: "Bắt đầu dạy", end_teaching: "Kết thúc", lock: "Chặn", unlock: "Mở khóa", delete: "Xóa",
+                    ai_analysis: "Phân tích từ AI", ai_insight: "AI Nhận định", occupancy_rate: "Hiệu suất sử dụng", status_details: "Chi tiết trạng thái",
+                    settings_title: "Cài đặt hệ thống", theme_label: "Giao diện", language_label: "Ngôn ngữ", dark_mode: "Chế độ tối",
+                    floor: "Tầng", teacher: "GV",
+                    ai_warn: "Cảnh báo: Tỉ lệ sử dụng phòng rất cao.", ai_suggest: "Gợi ý: Tầng {floor} hiện có nhiều phòng trống nhất.", ai_normal: "Hệ thống hoạt động bình thường."
+                },
+                en: {
+                    dashboard: "Dashboard", rooms: "Rooms List", schedule: "Schedule", ai_report: "AI Report", settings: "Settings",
+                    user_management: "User Management", logout: "Logout", search_placeholder: "Search rooms...", profile: "Profile",
+                    greeting_morning: "Good morning!", greeting_afternoon: "Good afternoon!", greeting_evening: "Good evening!",
+                    total_rooms: "Total Rooms", free_rooms: "Free Rooms", busy_rooms: "Busy Rooms", export_excel: "Export to Excel",
+                    add_room: "Add New Room", room_manager: "Room Management",
+                    change_password: "Change Password", change_password_desc: "Update your password to secure your account.",
+                    status_free: "Free", status_busy: "Busy", status_locked: "Locked",
+                    start_teaching: "Start Class", end_teaching: "End Class", lock: "Lock", unlock: "Unlock", delete: "Delete",
+                    ai_analysis: "AI Analysis", ai_insight: "AI Insight", occupancy_rate: "Occupancy Rate", status_details: "Status Details",
+                    settings_title: "System Settings", theme_label: "Theme", language_label: "Language", dark_mode: "Dark Mode",
+                    floor: "Floor", teacher: "Teacher",
+                    ai_warn: "Warning: High occupancy rate.", ai_suggest: "Suggestion: Floor {floor} has the most free rooms.", ai_normal: "System operating normally."
+                },
+                jp: {
+                    dashboard: "ダッシュボード", rooms: "教室リスト", schedule: "スケジュール", ai_report: "AIレポート", settings: "設定",
+                    user_management: "ユーザー管理", logout: "ログアウト", search_placeholder: "教室を検索...", profile: "プロフィール",
+                    greeting_morning: "おはようございます！", greeting_afternoon: "こんにちは！", greeting_evening: "こんばんは！",
+                    total_rooms: "総教室数", free_rooms: "空き教室", busy_rooms: "使用中", export_excel: "Excelに出力",
+                    add_room: "新しい教室を追加", room_manager: "教室管理",
+                    change_password: "パスワード変更", change_password_desc: "アカウント保護のためにパスワードを更新します。",
+                    status_free: "空き", status_busy: "授業中", status_locked: "ロック",
+                    start_teaching: "授業開始", end_teaching: "終了", lock: "ロック", unlock: "解除", delete: "削除",
+                    ai_analysis: "AI分析", ai_insight: "AIインサイト", occupancy_rate: "使用率", status_details: "ステータス詳細",
+                    settings_title: "システム設定", theme_label: "テーマ", language_label: "言語", dark_mode: "ダークモード",
+                    floor: "階", teacher: "先生",
+                    ai_warn: "警告：使用率が高いです。", ai_suggest: "提案：{floor}階に空き教室が最も多いです。", ai_normal: "システムは正常に稼働しています。"
+                },
+                kr: {
+                    dashboard: "대시보드", rooms: "강의실 목록", schedule: "일정", ai_report: "AI 보고서", settings: "설정",
+                    user_management: "사용자 관리", logout: "로그아웃", search_placeholder: "강의실 검색...", profile: "프로필",
+                    greeting_morning: "좋은 아침입니다!", greeting_afternoon: "좋은 오후입니다!", greeting_evening: "좋은 저녁입니다!",
+                    total_rooms: "총 강의실", free_rooms: "빈 강의실", busy_rooms: "사용 중", export_excel: "Excel로 내보내기",
+                    add_room: "새 강의실 추가", room_manager: "강의실 관리",
+                    change_password: "비밀번호 변경", change_password_desc: "계정 보호를 위해 비밀번호를 업데이트하세요.",
+                    status_free: "비어 있음", status_busy: "수업 중", status_locked: "잠김",
+                    start_teaching: "수업 시작", end_teaching: "종료", lock: "잠금", unlock: "잠금 해제", delete: "삭제",
+                    ai_analysis: "AI 분석", ai_insight: "AI 통찰력", occupancy_rate: "점유율", status_details: "상태 세부 정보",
+                    settings_title: "시스템 설정", theme_label: "테마", language_label: "언어", dark_mode: "다크 모드",
+                    floor: "층", teacher: "선생님",
+                    ai_warn: "경고: 점유율이 매우 높습니다.", ai_suggest: "제안: {floor}층에 빈 강의실이 가장 많습니다.", ai_normal: "시스템이 정상적으로 작동 중입니다."
+                },
+                cn: {
+                    dashboard: "仪表板", rooms: "教室列表", schedule: "日程安排", ai_report: "AI 报告", settings: "设置",
+                    user_management: "用户管理", logout: "登出", search_placeholder: "搜索教室...", profile: "个人资料",
+                    greeting_morning: "早上好！", greeting_afternoon: "下午好！", greeting_evening: "晚上好！",
+                    total_rooms: "教室总数", free_rooms: "空闲教室", busy_rooms: "使用中", export_excel: "导出到 Excel",
+                    add_room: "添加新教室", room_manager: "教室管理",
+                    change_password: "更改密码", change_password_desc: "更新密码以保护您的帐户。",
+                    status_free: "空闲", status_busy: "上课中", status_locked: "已锁定",
+                    start_teaching: "开始上课", end_teaching: "结束", lock: "锁定", unlock: "解锁", delete: "删除",
+                    ai_analysis: "AI 分析", ai_insight: "AI 洞察", occupancy_rate: "使用率", status_details: "状态详情",
+                    settings_title: "系统设置", theme_label: "主题", language_label: "语言", dark_mode: "深色模式",
+                    floor: "楼层", teacher: "老师",
+                    ai_warn: "警告：使用率非常高。", ai_suggest: "建议：{floor}层空闲教室最多。", ai_normal: "系统运行正常。"
+                }
+            };
+
+            // Lấy các element DOM
+            const loginContainer = document.getElementById('login-container');
+            const mainAppContainer = document.getElementById('main-app');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const toggleToRegister = document.getElementById('toggle-to-register');
+            const toggleToLogin = document.getElementById('toggle-to-login');
+
+            const logoutBtn = document.getElementById('logout-btn');
+            const logoutBtnDropdown = document.getElementById('logout-btn-dropdown');
+            const sidebarLinks = document.querySelectorAll('.sidebar .nav-link');
+            const contentArea = document.getElementById('content-area');
+            const userNameDisplay = document.getElementById('user-name-display');
+            const addRoomBtn = document.getElementById('add-room-btn');
+            const searchInput = document.getElementById('search-input');
+            const chatbotWidget = document.getElementById('ai-chatbot-widget');
+            const openChatbotBtn = document.getElementById('open-chatbot-btn');
+            const closeChatbotBtn = document.getElementById('close-chatbot-btn');
+            const chatbotInput = document.getElementById('chatbot-input');
+            const chatbotMessages = document.getElementById('chatbot-messages');
+
+            // =================================================================
+            // 2. CÁC HÀM RENDER (VẼ GIAO DIỆN)
+            // =================================================================
+
+            // Hàm render chính, quyết định hiển thị view nào
+            function render() {
+                // Ẩn tất cả các view
+                contentArea.querySelectorAll('[id^="view-"]').forEach(view => view.classList.add('d-none'));
+                // Hiển thị view hiện tại
+                const currentViewEl = document.getElementById(`view-${appState.currentView}`);
+                if (currentViewEl) {
+                    currentViewEl.classList.remove('d-none');
+                }
+
+                // Gọi hàm render tương ứng cho view đó
+                switch (appState.currentView) {
+                    case 'dashboard':
+                        renderDashboard();
+                        break;
+                    case 'rooms':
+                        renderRoomList();
+                        break;
+                    case 'ai':
+                        renderAIReport();
+                        break;
+                    case 'users':
+                        renderUserManagement();
+                        break;
+                    case 'settings':
+                        renderSettings();
+                        break;
+                }
+            }
+
+            function renderDashboard() {
+                // Lời chào theo thời gian
+                const hour = new Date().getHours();
+                let greetingText = 'Chào mừng quay trở lại!';
+                const t = translations[appState.language];
+                if (hour < 12) greetingText = t.greeting_morning;
+                else if (hour < 18) greetingText = t.greeting_afternoon;
+                else greetingText = t.greeting_evening;
+                document.getElementById('greeting').textContent = greetingText;
+
+                // Thống kê
+                const totalRooms = appState.rooms.length;
+                const freeRooms = appState.rooms.filter(r => r.status === 'free').length;
+                const busyRooms = appState.rooms.filter(r => r.status === 'busy').length;
+
+                const statsContainer = document.getElementById('stats-container');
+                statsContainer.innerHTML = `
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="icon bg-primary bg-opacity-10 text-primary"><i class="fa-solid fa-school"></i></div>
+                            <div><h3 class="mb-0">${totalRooms}</h3><p class="text-muted mb-0">${t.total_rooms}</p></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="icon bg-success bg-opacity-10 text-success"><i class="fa-solid fa-door-open"></i></div>
+                            <div><h3 class="mb-0">${freeRooms}</h3><p class="text-muted mb-0">${t.free_rooms}</p></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="icon bg-danger bg-opacity-10 text-danger"><i class="fa-solid fa-person-chalkboard"></i></div>
+                            <div><h3 class="mb-0">${busyRooms}</h3><p class="text-muted mb-0">${t.busy_rooms}</p></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderRoomList() {
+                const container = document.getElementById('room-list-container');
+                container.innerHTML = '';
+                const t = translations[appState.language];
+                
+                // Lọc phòng theo từ khóa tìm kiếm
+                const filteredRooms = appState.rooms.filter(room => 
+                    room.name.toLowerCase().includes(appState.searchQuery.toLowerCase())
+                );
+
+                if (filteredRooms.length === 0) {
+                    container.innerHTML = `<p class="text-muted">Không tìm thấy phòng nào.</p>`;
+                    return;
+                }
+
+                filteredRooms.forEach(room => {
+                    const card = document.createElement('div');
+                    card.className = 'col-lg-4 col-md-6';
+                    
+                    const statusInfo = {
+                        free: { text: t.status_free, class: 'success', icon: 'fa-door-open' },
+                        busy: { text: t.status_busy, class: 'danger', icon: 'fa-person-chalkboard' },
+                        locked: { text: t.status_locked, class: 'secondary', icon: 'fa-lock' }
+                    };
+
+                    const hasAdminPrivileges = ['admin', 'vice-principal'].includes(appState.currentUser.role);
+                    const isLocked = room.status === 'locked';
+
+                    // Nút hành động cho Giáo viên (và Admin)
+                    let teacherActions = '';
+                    if (room.status === 'free') {
+                        teacherActions = `<button class="btn btn-sm btn-outline-success" onclick="app.startTeaching(${room.id})">${t.start_teaching}</button>`;
+                    } else if (room.status === 'busy') {
+                        const isCurrentUserTeaching = room.teacher === appState.currentUser.name;
+                        if (isCurrentUserTeaching || hasAdminPrivileges) {
+                            teacherActions = `<button class="btn btn-sm btn-outline-warning" onclick="app.endTeaching(${room.id})">${t.end_teaching}</button>`;
+                        } else {
+                            teacherActions = `<button class="btn btn-sm btn-outline-warning" disabled title="Chỉ GV ${room.teacher} mới có thể kết thúc">${t.end_teaching}</button>`;
+                        }
+                    }
+
+                    // Nút hành động cho Admin
+                    let adminActions = `
+                        <button class="btn btn-sm btn-outline-secondary" onclick="app.toggleLockRoom(${room.id})">${isLocked ? t.unlock : t.lock}</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="app.deleteRoom(${room.id})"><i class="fa-solid fa-trash"></i></button>
+                    `;
+
+                    card.innerHTML = `
+                        <div class="card room-card h-100 status-${room.status}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h5 class="card-title fw-bold">${room.name}</h5>
+                                    <span class="badge bg-${statusInfo[room.status].class}"><i class="fa-solid ${statusInfo[room.status].icon} me-1"></i> ${statusInfo[room.status].text}</span>
+                                </div>
+                                <p class="card-text text-muted small">${t.floor}: ${room.floor}</p>
+                                ${room.status === 'busy' ? `<p class="card-text small">${t.teacher}: <strong>${room.teacher}</strong></p>` : '<p class="card-text small">&nbsp;</p>'}
+                            </div>
+                            <div class="card-footer bg-transparent border-0 text-end pb-3">
+                                <div class="btn-group btn-group-sm">
+                                    ${!isLocked ? teacherActions : ''}
+                                    ${hasAdminPrivileges ? adminActions : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            function renderAIReport() {
+                const totalRooms = appState.rooms.length;
+                const busyRooms = appState.rooms.filter(r => r.status === 'busy').length;
+                const freeRooms = appState.rooms.filter(r => r.status === 'free').length;
+                const lockedRooms = appState.rooms.filter(r => r.status === 'locked').length;
+                const t = translations[appState.language];
+                
+                const occupancyRate = totalRooms > 0 ? ((busyRooms / totalRooms) * 100).toFixed(1) : 0;
+
+                // Phân tích theo tầng
+                const floorStats = {};
+                appState.rooms.forEach(r => {
+                    if (!floorStats[r.floor]) floorStats[r.floor] = { free: 0, total: 0 };
+                    floorStats[r.floor].total++;
+                    if (r.status === 'free') floorStats[r.floor].free++;
+                });
+
+                let bestFloor = null;
+                let maxFree = -1;
+
+                for (const floor in floorStats) {
+                    if (floorStats[floor].free > maxFree) {
+                        maxFree = floorStats[floor].free;
+                        bestFloor = floor;
+                    }
+                }
+
+                const aiView = document.getElementById('view-ai');
+                let suggestion = "";
+                
+                if (occupancyRate > 80) {
+                    suggestion = `⚠️ <strong>${t.ai_warn}</strong>`;
+                } else if (bestFloor) {
+                    suggestion = `💡 <strong>${t.ai_suggest.replace('{floor}', bestFloor)}</strong>`;
+                } else {
+                    suggestion = `✅ ${t.ai_normal}`;
+                }
+
+                aiView.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 class="view-title">${t.ai_analysis}</h2>
+                        <button class="btn btn-success" onclick="app.exportToExcel()">
+                            <i class="fa-solid fa-file-excel me-2"></i> ${t.export_excel}
+                        </button>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <div class="alert ${occupancyRate > 80 ? 'alert-warning' : 'alert-info'}">
+                                <h4 class="alert-heading"><i class="fa-solid fa-robot me-2"></i>${t.ai_insight}</h4>
+                                <p>${suggestion}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 shadow-sm border-0">
+                                <div class="card-body">
+                                    <h5 class="card-title text-navy">${t.occupancy_rate}</h5>
+                                    <div class="display-4 text-center my-4 text-primary fw-bold">${occupancyRate}%</div>
+                                    <p class="text-muted text-center"></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 shadow-sm border-0">
+                                <div class="card-body">
+                                    <h5 class="card-title text-navy">${t.status_details}</h5>
+                                    <ul class="list-group list-group-flush mt-3">
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            ${t.status_busy}
+                                            <span class="badge bg-danger rounded-pill">${busyRooms}</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            ${t.status_free}
+                                            <span class="badge bg-success rounded-pill">${freeRooms}</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            ${t.status_locked}
+                                            <span class="badge bg-secondary rounded-pill">${lockedRooms}</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-4"><i class="fa-solid fa-key me-2"></i><span data-i18n="change_password">Đổi mật khẩu</span></h5>
+                                    <p class="text-muted small" data-i18n="change_password_desc">Cập nhật mật khẩu mới cho tài khoản của bạn.</p>
+                                    <button class="btn btn-warning text-white" onclick="app.changeOwnPassword()">
+                                        <i class="fa-solid fa-shield-halved me-2"></i>
+                                        <span data-i18n="change_password">
+                                            Đổi mật khẩu
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderSettings() {
+                const settingsView = document.getElementById('view-settings');
+                const t = translations[appState.language];
+                
+                settingsView.innerHTML = `
+                    <h2 class="view-title" data-i18n="settings_title">${t.settings_title}</h2>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-4"><i class="fa-solid fa-palette me-2"></i><span data-i18n="theme_label">${t.theme_label}</span></h5>
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <span data-i18n="dark_mode">${t.dark_mode}</span>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="theme-switch" ${appState.theme === 'dark' ? 'checked' : ''} onchange="app.toggleTheme()">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-4"><i class="fa-solid fa-language me-2"></i><span data-i18n="language_label">${t.language_label}</span></h5>
+                                    <select class="form-select" id="language-select" onchange="app.changeLanguage(this.value)">
+                                        <option value="vi" ${appState.language === 'vi' ? 'selected' : ''}>Tiếng Việt</option>
+                                        <option value="en" ${appState.language === 'en' ? 'selected' : ''}>English</option>
+                                        <option value="jp" ${appState.language === 'jp' ? 'selected' : ''}>日本語 (Japanese)</option>
+                                        <option value="kr" ${appState.language === 'kr' ? 'selected' : ''}>한국어 (Korean)</option>
+                                        <option value="cn" ${appState.language === 'cn' ? 'selected' : ''}>中文 (Chinese)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-4"><i class="fa-solid fa-file-export me-2"></i><span data-i18n="export_excel">Xuất ra Excel</span></h5>
+                                    <p class="text-muted small">Xuất danh sách phòng học hiện tại ra file Excel (.xlsx) để lưu trữ hoặc báo cáo.</p>
+                                    <button class="btn btn-success" onclick="app.exportToExcel()">
+                                        <i class="fa-solid fa-file-excel me-2"></i>
+                                        <span data-i18n="export_excel">
+                                            Xuất ra Excel
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderUserManagement() {
+                const userView = document.getElementById('view-users');
+                const table = userView.querySelector('table');
+                const roleNames = {
+                    admin: 'Hiệu trưởng',
+                    'vice-principal': 'Hiệu phó',
+                    teacher: 'Giáo viên'
+                };
+
+                let tableHTML = `
+                    <thead>
+                        <tr>
+                            <th>Họ và tên</th>
+                            <th>Email</th>
+                            <th>Vai trò</th>
+                            <th class="text-end">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                `;
+
+                for (const email in appState.users) {
+                    const user = appState.users[email];
+                    const isCurrentUser = email === appState.currentUser.email;
+                    tableHTML += `
+                        <tr>
+                            <td>${user.name}</td>
+                            <td>${email}</td>
+                            <td><span class="badge bg-info">${roleNames[user.role] || user.role}</span></td>
+                            <td class="text-end">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="app.editUser('${email}')" ${isCurrentUser ? 'disabled' : ''}>
+                                        <i class="fa-solid fa-pen-to-square"></i> Sửa
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="app.resetPassword('${email}')" ${isCurrentUser ? 'disabled' : ''}>
+                                        <i class="fa-solid fa-key"></i> Đặt lại MK
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="app.deleteUser('${email}')" ${isCurrentUser ? 'disabled' : ''}>
+                                        <i class="fa-solid fa-trash"></i> Xóa
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                tableHTML += `</tbody>`;
+                table.innerHTML = tableHTML;
+            }
+
+            // =================================================================
+            // 3. LOGIC XỬ LÝ (LOGIN, LOGOUT, ACTIONS)
+            // =================================================================
+
+            function handleLogin(e) {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const user = appState.users[email];
+
+                if (user && user.password === password) {
+                    // Đăng nhập thành công
+                    appState.currentUser = { email: email, role: user.role, name: user.name, dob: user.dob };
+                    saveState();
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Đăng nhập thành công!',
+                        showConfirmButton: false,
+                        timer: 1500
+                    });
+
+                    // Hiệu ứng chuyển cảnh
+                    loginContainer.style.opacity = '0';
+                    setTimeout(() => {
+                        loginContainer.classList.add('d-none');
+                        mainAppContainer.classList.remove('d-none');
+                        renderChatbotState();
+                        mainAppContainer.style.opacity = '1';
+                        initializeDashboard();
+                    }, 500);
+
+                } else {
+                    // Đăng nhập thất bại
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: 'Sai email hoặc mật khẩu!',
+                    });
+                }
+            }
+
+            function handleRegister(e) {
+                e.preventDefault();
+                const name = document.getElementById('register-name').value;
+                const email = document.getElementById('register-email').value;
+                const password = document.getElementById('register-password').value;
+                const dob = document.getElementById('register-dob').value;
+                const role = document.getElementById('register-role').value;
+
+                if (appState.users[email]) {
+                    Swal.fire('Lỗi!', 'Email này đã được sử dụng.', 'error');
+                    return;
+                }
+
+                appState.users[email] = { name, password, dob, role };
+                saveState();
+
+                Swal.fire('Thành công!', 'Tài khoản của bạn đã được tạo. Vui lòng đăng nhập.', 'success');
+                
+                // Chuyển về form đăng nhập
+                registerForm.classList.add('d-none');
+                loginForm.classList.remove('d-none');
+                toggleToRegister.classList.remove('d-none');
+                toggleToLogin.classList.add('d-none');
+            }
+
+            function toggleForms(showRegister) {
+                if (showRegister) {
+                    loginForm.classList.add('d-none');
+                    registerForm.classList.remove('d-none');
+                } else {
+                    loginForm.classList.remove('d-none');
+                    registerForm.classList.add('d-none');
+                }
+                toggleToRegister.classList.toggle('d-none', showRegister);
+                toggleToLogin.classList.toggle('d-none', !showRegister);
+            }
+
+            function handleLogout() {
+                appState.currentUser = null;
+                saveState();
+                window.location.reload(); // Cách đơn giản nhất để reset về màn hình login
+            }
+
+            function navigateTo(view) {
+                appState.currentView = view;
+                // Cập nhật class 'active' cho sidebar
+                sidebarLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.view === view);
+                });
+                render();
+            }
+
+            // Các hàm quản lý phòng
+            window.app = { // Expose functions to global scope for onclick attributes
+                startTeaching: async (id) => {
+                    const room = findRoom(id);
+                    if (room && room.status === 'free') {
+                        const { value: teacherName } = await Swal.fire({
+                            title: `Bắt đầu dạy tại ${room.name}`,
+                            input: 'text',
+                            inputLabel: 'Tên giáo viên',
+                            inputValue: appState.currentUser.name,
+                            showCancelButton: true,
+                            inputValidator: (value) => {
+                                if (!value) return 'Bạn cần nhập tên giáo viên!'
+                            }
+                        });
+
+                        if (teacherName) {
+                            room.status = 'busy';
+                            room.teacher = teacherName;
+                            saveAndRender();
+                        }
+                    }
+                },
+                endTeaching: (id) => {
+                    const room = findRoom(id);
+                    if (room && room.status === 'busy') {
+                        room.status = 'free';
+                        room.teacher = null;
+                        saveAndRender();
+                    }
+                },
+                toggleLockRoom: (id) => {
+                    const room = findRoom(id);
+                    if (room) {
+                        room.status = room.status === 'locked' ? 'free' : 'locked';
+                        saveAndRender();
+                    }
+                },
+                deleteRoom: (id) => {
+                    const room = findRoom(id);
+                    Swal.fire({
+                        title: `Bạn chắc chắn muốn xóa ${room.name}?`,
+                        text: "Hành động này không thể hoàn tác!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Vâng, xóa nó!',
+                        cancelButtonText: 'Hủy'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            appState.rooms = appState.rooms.filter(r => r.id !== id);
+                            saveAndRender();
+                            Swal.fire('Đã xóa!', 'Phòng đã được xóa khỏi hệ thống.', 'success');
+                        }
+                    });
+                },
+                addRoom: async () => {
+                    const { value: formValues } = await Swal.fire({
+                        title: 'Thêm phòng mới',
+                        html:
+                            '<input id="swal-input1" class="swal2-input" placeholder="Tên phòng">' +
+                            '<input id="swal-input2" class="swal2-input" placeholder="Tầng" type="number">',
+                        focusConfirm: false,
+                        preConfirm: () => {
+                            const name = document.getElementById('swal-input1').value;
+                            const floor = document.getElementById('swal-input2').value;
+                            if (!name || !floor) {
+                                Swal.showValidationMessage(`Vui lòng nhập đầy đủ thông tin`);
+                                return;
+                            }
+                            return [name, floor];
+                        }
+                    });
+
+                    if (formValues) {
+                        const newRoom = {
+                            id: Date.now(), // Dùng timestamp làm ID duy nhất
+                            name: formValues[0],
+                            floor: parseInt(formValues[1]),
+                            status: 'free',
+                            teacher: null
+                        };
+                        appState.rooms.push(newRoom);
+                        saveAndRender();
+                        Swal.fire('Thành công!', 'Đã thêm phòng mới.', 'success');
+                    }
+                }
+            };
+
+            // Hàm quản lý người dùng
+            window.app.editUser = async (email) => {
+                const user = appState.users[email];
+                if (!user) return;
+
+                const { value: formValues } = await Swal.fire({
+                    title: `Chỉnh sửa người dùng: ${user.name}`,
+                    html: `
+                        <input id="swal-input-name" class="swal2-input" value="${user.name}" placeholder="Họ và tên">
+                        <select id="swal-select-role" class="swal2-select">
+                            <option value="teacher" ${user.role === 'teacher' ? 'selected' : ''}>Giáo viên</option>
+                            <option value="vice-principal" ${user.role === 'vice-principal' ? 'selected' : ''}>Hiệu phó</option>
+                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Hiệu trưởng</option>
+                        </select>
+                    `,
+                    focusConfirm: false,
+                    preConfirm: () => {
+                        return [
+                            document.getElementById('swal-input-name').value,
+                            document.getElementById('swal-select-role').value
+                        ]
+                    }
+                });
+
+                if (formValues) {
+                    const [newName, newRole] = formValues;
+                    if (newName) {
+                        appState.users[email].name = newName;
+                        appState.users[email].role = newRole;
+                        saveAndRender();
+                        Swal.fire('Thành công!', 'Thông tin người dùng đã được cập nhật.', 'success');
+                    }
+                }
+            };
+
+            window.app.deleteUser = (email) => {
+                const user = appState.users[email];
+                if (!user || email === appState.currentUser.email) return;
+
+                Swal.fire({
+                    title: `Bạn chắc chắn muốn xóa người dùng ${user.name}?`,
+                    text: "Hành động này không thể hoàn tác!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Vâng, xóa!',
+                    cancelButtonText: 'Hủy'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Trước khi xóa, kiểm tra xem giáo viên này có đang dạy không
+                        appState.rooms.forEach(room => {
+                            if (room.teacher === user.name) {
+                                room.status = 'free';
+                                room.teacher = null;
+                            }
+                        });
+
+                        delete appState.users[email];
+                        saveAndRender();
+                        Swal.fire('Đã xóa!', 'Người dùng đã được xóa khỏi hệ thống.', 'success');
+                    }
+                });
+            };
+
+            window.app.resetPassword = async (email) => {
+                const user = appState.users[email];
+                if (!user || email === appState.currentUser.email) return;
+
+                const { value: newPassword } = await Swal.fire({
+                    title: `Đặt lại mật khẩu cho ${user.name}`,
+                    input: 'password',
+                    inputLabel: 'Mật khẩu mới',
+                    inputPlaceholder: 'Nhập mật khẩu mới...',
+                    inputAttributes: {
+                        autocapitalize: 'off',
+                        autocorrect: 'off'
+                    },
+                    showCancelButton: true,
+                    confirmButtonText: 'Xác nhận',
+                    cancelButtonText: 'Hủy',
+                    inputValidator: (value) => {
+                        if (!value) {
+                            return 'Bạn cần nhập mật khẩu mới!'
+                        }
+                    }
+                });
+
+                if (newPassword) {
+                    appState.users[email].password = newPassword;
+                    saveState();
+                    Swal.fire('Thành công!', `Mật khẩu cho ${user.name} đã được đặt lại.`, 'success');
+                }
+            };
+
+            window.app.changeOwnPassword = async () => {
+                const email = appState.currentUser.email;
+                const user = appState.users[email];
+                const t = translations[appState.language];
+
+                const { value: formValues } = await Swal.fire({
+                    title: t.change_password,
+                    html:
+                        `<input id="swal-input-current-pass" class="swal2-input" type="password" placeholder="Mật khẩu hiện tại">` +
+                        `<input id="swal-input-new-pass" class="swal2-input" type="password" placeholder="Mật khẩu mới">`,
+                    focusConfirm: false,
+                    showCancelButton: true,
+                    confirmButtonText: 'Lưu thay đổi',
+                    cancelButtonText: 'Hủy',
+                    preConfirm: () => {
+                        return [
+                            document.getElementById('swal-input-current-pass').value,
+                            document.getElementById('swal-input-new-pass').value
+                        ]
+                    }
+                });
+
+                if (formValues) {
+                    const [currentPass, newPass] = formValues;
+                    if (currentPass !== user.password) {
+                        Swal.fire('Lỗi', 'Mật khẩu hiện tại không đúng!', 'error');
+                        return;
+                    }
+                    if (!newPass) {
+                        Swal.fire('Lỗi', 'Mật khẩu mới không được để trống!', 'error');
+                        return;
+                    }
+                    
+                    appState.users[email].password = newPass;
+                    saveState();
+                    Swal.fire('Thành công', 'Đổi mật khẩu thành công. Vui lòng ghi nhớ mật khẩu mới.', 'success');
+                }
+            };
+
+            // Hàm đổi ngôn ngữ và giao diện
+            window.app.toggleTheme = () => {
+                appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+                document.body.classList.toggle('dark-mode', appState.theme === 'dark');
+                saveState();
+            };
+
+            window.app.changeLanguage = (lang) => {
+                appState.language = lang;
+                saveAndRender();
+                // Cập nhật các text tĩnh (sidebar, header)
+                const t = translations[lang];
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (t[key]) el.textContent = t[key];
+                });
+                const searchInput = document.getElementById('search-input');
+                if (searchInput) searchInput.placeholder = t.search_placeholder;
+            };
+
+            // =================================================================
+            // 4. CÁC HÀM TIỆN ÍCH & KHỞI TẠO
+            // =================================================================
+
+            function saveState() {
+                localStorage.setItem('smasAppState', JSON.stringify(appState));
+            }
+
+            function loadState() {
+                const savedState = localStorage.getItem('smasAppState');
+                if (savedState) {
+                    const parsedState = JSON.parse(savedState);
+                    appState.currentUser = parsedState.currentUser;
+                    appState.isChatbotOpen = parsedState.isChatbotOpen !== false; // Mặc định là true nếu không có
+                    appState.theme = parsedState.theme || 'light';
+                    appState.language = parsedState.language || 'vi';
+                    // Nếu không có user nào trong localStorage, dùng dữ liệu mặc định
+                    appState.users = Object.keys(parsedState.users || {}).length > 0 ? parsedState.users : defaultUsers;
+                    // Nếu không có phòng nào trong localStorage, dùng dữ liệu mặc định
+                    appState.rooms = parsedState.rooms && parsedState.rooms.length > 0 ? parsedState.rooms : defaultRooms;
+                } else {
+                    // Lần đầu tiên vào, dùng dữ liệu mặc định
+                    appState.users = defaultUsers;
+                    appState.rooms = defaultRooms;
+                }
+            }
+
+            function saveAndRender() {
+                saveState();
+                render();
+            }
+
+            function findRoom(id) {
+                return appState.rooms.find(r => r.id === id);
+            }
+
+            function updateClock() {
+                const now = new Date();
+                const time = now.toLocaleTimeString('vi-VN');
+                const date = now.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                document.getElementById('digital-clock').innerHTML = `<i class="fa-regular fa-clock"></i> ${time}`;
+            }
+
+            function initializeDashboard() {
+                // Hiển thị tên người dùng
+                userNameDisplay.textContent = appState.currentUser.name;
+                const hasAdminPrivileges = ['admin', 'vice-principal'].includes(appState.currentUser.role);
+                // Ẩn/hiện nút "Thêm phòng" cho Admin
+                addRoomBtn.classList.toggle('d-none', !hasAdminPrivileges);
+                // Ẩn/hiện mục "Quản lý người dùng" cho Admin
+                const userManagementNav = document.getElementById('user-management-nav');
+                userManagementNav.classList.toggle('d-none', appState.currentUser.role !== 'admin');
+                
+                // Áp dụng theme và ngôn ngữ
+                document.body.classList.toggle('dark-mode', appState.theme === 'dark');
+                window.app.changeLanguage(appState.language);
+
+                // Chạy đồng hồ
+                updateClock();
+                setInterval(updateClock, 1000);
+                // Render view mặc định
+                navigateTo('dashboard');
+            }
+
+            function renderChatbotState() {
+                if (appState.currentUser) {
+                    chatbotWidget.style.display = appState.isChatbotOpen ? 'block' : 'none';
+                    openChatbotBtn.classList.toggle('d-none', appState.isChatbotOpen);
+                } else {
+                    // Ẩn tất cả nếu chưa đăng nhập
+                    chatbotWidget.style.display = 'none';
+                    openChatbotBtn.classList.add('d-none');
+                }
+            }
+
+            async function handleChatbotCommand(command) {
+                const messagesContainer = chatbotMessages;
+                // 1. Hiển thị ngay lập tức tin nhắn của người dùng
+                messagesContainer.innerHTML += `<p class="text-end small"><strong>Bạn:</strong> ${command}</p>`;
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+                // 2. Gọi hàm mô phỏng API và chờ kết quả
+                const response = await callSimulatedApi(command);
+
+                // 3. Hiển thị câu trả lời của AI
+                messagesContainer.innerHTML += `<p class="text-muted small"><strong>AI:</strong> ${response}</p>`;
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            /**
+             * HÀM MÔ PHỎNG VIỆC GỌI API TỚI BACKEND
+             * - Nó trả về một Promise và có độ trễ để giả lập thời gian chờ mạng.
+             * - Logic bên trong được làm phức tạp hơn để đưa ra câu trả lời "thông minh" hơn.
+             * - Khi có backend thật, bạn chỉ cần thay nội dung hàm này.
+             */
+            function callSimulatedApi(prompt) {
+                const messagesContainer = document.getElementById('chatbot-messages');
+                // Hiển thị chỉ báo "đang suy nghĩ" để tăng tính sinh động
+                const typingIndicator = document.createElement('p');
+                typingIndicator.id = 'typing-indicator';
+                typingIndicator.className = 'text-muted small';
+                typingIndicator.innerHTML = `<i>AI đang suy nghĩ...</i> <div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>`;
+                messagesContainer.appendChild(typingIndicator);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+                // --- KHI CÓ BACKEND THẬT, BẠN SẼ DÙNG CODE TƯƠNG TỰ NHƯ SAU ---
+                /*
+                try {
+                    const response = await fetch('https://your-backend-server.com/ask-ai', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt: prompt })
+                    });
+                    const data = await response.json();
+                    document.getElementById('typing-indicator')?.remove();
+                    return data.answer;
+                } catch (error) {
+                    document.getElementById('typing-indicator')?.remove();
+                    return "Rất tiếc, đã có lỗi kết nối đến máy chủ AI.";
+                }
+                */
+                // --- KẾT THÚC PHẦN CODE CHO BACKEND THẬT ---
+                
+                // Mô phỏng độ trễ mạng và xử lý logic
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        const lowerCmd = prompt.toLowerCase();
+                        let response = "Xin lỗi, tôi chưa hiểu lệnh này. Bạn có thể hỏi về tình hình phòng học, ví dụ: 'phòng nào trống ở tầng 2?'.";
+
+                        if (lowerCmd.includes("tìm phòng trống") || lowerCmd.includes("phòng nào trống")) {
+                            const freeRooms = appState.rooms.filter(r => r.status === 'free');
+                            response = freeRooms.length > 0 ? `Chắc chắn rồi! Tôi tìm thấy ${freeRooms.length} phòng trống: ${freeRooms.map(r => r.name).join(', ')}.` : "Rất tiếc, hiện tại không có phòng nào trống cả.";
+                        } else if (lowerCmd.includes("tổng số") || lowerCmd.includes("bao nhiêu phòng")) {
+                            response = `Hệ thống của chúng ta đang quản lý tổng cộng ${appState.rooms.length} phòng học.`;
+                        } else if (lowerCmd.includes("đang bận") || lowerCmd.includes("đang dạy")) {
+                            const busyRooms = appState.rooms.filter(r => r.status === 'busy');
+                            response = busyRooms.length > 0 ? `Hiện có ${busyRooms.length} phòng đang có lớp dạy: ${busyRooms.map(r => `${r.name} (GV: ${r.teacher})`).join(', ')}.` : "Tuyệt vời! Hiện tại tất cả các phòng đều đang rảnh (trừ các phòng bị khóa).";
+                        } else if (lowerCmd.includes("thống kê") || lowerCmd.includes("tình hình")) {
+                            const free = appState.rooms.filter(r => r.status === 'free').length;
+                            const busy = appState.rooms.filter(r => r.status === 'busy').length;
+                            const locked = appState.rooms.filter(r => r.status === 'locked').length;
+                            response = `Đây là báo cáo nhanh: Có ${free} phòng trống, ${busy} phòng đang bận, và ${locked} phòng đang bị khóa.`;
+                        } else if (lowerCmd.includes("xin chào") || lowerCmd.includes("hi")) {
+                            response = `Chào bạn, ${appState.currentUser.name}! Tôi là trợ lý AI của SMART CLASSROOM. Tôi có thể giúp gì cho bạn hôm nay?`;
+                        }
+
+                        // Xóa chỉ báo "đang suy nghĩ"
+                        document.getElementById('typing-indicator')?.remove();
+                        resolve(response);
+                    }, 1200); // Giả lập độ trễ 1.2 giây
+                });
+            }
+
+            // Hàm khởi chạy chính
+            function init() {
+                loadState();
+
+                if (appState.currentUser) {
+                    // Đã đăng nhập
+                    loginContainer.classList.add('d-none');
+                    mainAppContainer.classList.remove('d-none');
+                    renderChatbotState();
+                    mainAppContainer.style.opacity = '1';
+                    initializeDashboard();
+                } else {
+                    // Chưa đăng nhập
+                    loginContainer.style.opacity = '1';
+                }
+
+                // Gắn các event listener
+                loginForm.addEventListener('submit', handleLogin);
+                registerForm.addEventListener('submit', handleRegister);
+                toggleToRegister.addEventListener('click', (e) => { e.preventDefault(); toggleForms(true); });
+                toggleToLogin.addEventListener('click', (e) => { e.preventDefault(); toggleForms(false); });
+
+                closeChatbotBtn.addEventListener('click', () => {
+                    appState.isChatbotOpen = false;
+                    renderChatbotState();
+                    saveState();
+                });
+                openChatbotBtn.addEventListener('click', () => {
+                    appState.isChatbotOpen = true;
+                    renderChatbotState();
+                    saveState();
+                });
+
+                logoutBtn.addEventListener('click', handleLogout);
+                logoutBtnDropdown.addEventListener('click', handleLogout);
+                addRoomBtn.addEventListener('click', window.app.addRoom);
+
+                sidebarLinks.forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        navigateTo(link.dataset.view);
+                    });
+                });
+
+                searchInput.addEventListener('input', (e) => {
+                    appState.searchQuery = e.target.value;
+                    // Chỉ render lại nếu đang ở view phòng học
+                    if (appState.currentView === 'rooms') {
+                        renderRoomList();
+                    }
+                });
+
+                chatbotInput.addEventListener('keypress', async (e) => {
+                    if (e.key === 'Enter' && e.target.value.trim() !== '') {
+                        const command = e.target.value.trim();
+                        e.target.value = '';
+                        await handleChatbotCommand(command);
+                    }
+                });
+            }
+
+            // Bắt đầu chạy ứng dụng
+            init();
+        });
+    </script>
+</body>
+</html>
